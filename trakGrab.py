@@ -2,7 +2,7 @@
 # Daniel Guilbert (github.com/espionn)
 # 12.11.19 - 09.12.26
 # v1.3
-# contributors: ktabby
+# contributors: ktaffy
 
 from urllib.request import urlopen, URLError, Request
 from bs4 import BeautifulSoup
