@@ -1,8 +1,8 @@
 # trakGrab.py
-# Daniel Guilbert
-# 12.11.19 - 07.08.24
-# Modified by ktaffy 09.25.26
-# v1.2
+# Daniel Guilbert (github.com/espionn)
+# 12.11.19 - 09.12.26
+# v1.3
+# contributors: ktabby
 
 from urllib.request import urlopen, URLError, Request
 from bs4 import BeautifulSoup
@@ -13,13 +13,15 @@ import os
 #Get information
 artist = input("What is the artist name? traktrain.com/")
 
+UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36'
+
 print("Connecting...")
 #get aws server url
 urlmatch = re.compile('(.)*var AWS_BASE_URL(.)*')
 #print("base url: " + urlmatch)
 try:
     req = Request("http://www.traktrain.com/"+artist)
-    req.add_header('User-Agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36')
+    req.add_header('User-Agent', UA)
     html = urlopen(req).read().decode('utf-8')
 except URLError:
     input("That artist cannot be found, please try again.")
@@ -107,6 +109,7 @@ for i in indices:
     #download file to $PWD\songs\{artist}\{song}.mp3
     req = Request(songUrl)
     req.add_header('Referer', 'https://traktrain.com/') #traktrain blocks access unless this is set
+    req.add_header('User-Agent', UA) #CDN now also 404s the default Python-urllib user agent
 
     songname = re.sub(r'[^\w\s\-()]', '', songname).strip() or "untitled"
     outpath = os.path.join(pwd, songname + ".mp3")
@@ -115,8 +118,13 @@ for i in indices:
         outpath = os.path.join(pwd, songname + " (" + str(n) + ").mp3")
         n += 1
 
-    outfile = open(outpath, 'wb')
-    outfile.write(urlopen(req).read())
-    outfile.close()
+    try:
+        data = urlopen(req).read()
+    except URLError as e:
+        print("  Failed to download '" + songname + "': " + str(e))
+        continue
+
+    with open(outpath, 'wb') as outfile:
+        outfile.write(data)
 
 print("\nAll songs downloaded!")
